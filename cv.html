@@ -1,1 +1,109 @@
-<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Curriculum vitae · Mrunmay Angaitkar</title><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="topbar"><div class="nav-wrap"><a class="home" href="index.html">Mrunmay Angaitkar</a><nav aria-label="Main navigation"><a href="index.html#experience">Experience</a><a href="index.html#research">Research</a><a href="index.html#projects">Projects</a><a class="cv-nav active" aria-current="page" href="cv.html">CV</a><button id="theme" aria-label="Switch to light theme">◐</button></nav></div></header><main id="main" class="cv-page"><div class="cv-heading"><div><p class="eyebrow">Background & experience</p><h1>Curriculum vitae</h1></div><a class="primary-link" href="assets/Mrunmay_Angaitkar_CV_Draft.pdf" download>Download PDF</a></div><p class="draft-notice"><strong>Draft CV.</strong> This is the supplied résumé draft, including its placeholders. Content refinement is still pending.</p><iframe class="cv-viewer" title="Mrunmay Angaitkar — draft curriculum vitae PDF" src="assets/Mrunmay_Angaitkar_CV_Draft.pdf#view=FitH"></iframe><p class="cv-fallback">If your browser does not display the document, <a href="assets/Mrunmay_Angaitkar_CV_Draft.pdf" target="_blank" rel="noopener">open the PDF directly</a>.</p><footer><span>© 2026 Mrunmay Angaitkar</span><a href="index.html">Home</a></footer></main><script src="script.js"></script></body></html>
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Curriculum vitae · Mrunmay Angaitkar</title>
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .cv-canvas-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .cv-canvas-wrap canvas {
+      width: 100%;
+      max-width: 900px;
+      height: auto;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: #fff;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.22);
+    }
+    .cv-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .cv-open-link {
+      font-size: 14px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 2px;
+    }
+    .cv-open-link:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="nav-wrap">
+      <a class="home" href="index.html">Mrunmay Angaitkar</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html#experience">Experience</a>
+        <a href="index.html#research">Research</a>
+        <a href="index.html#projects">Projects</a>
+        <a class="cv-nav active" aria-current="page" href="cv.html">CV</a>
+        <button id="theme" aria-label="Switch to light theme">◐</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="cv-page">
+    <div class="cv-heading">
+      <div>
+        <p class="eyebrow">Background &amp; experience</p>
+        <h1>Curriculum vitae</h1>
+      </div>
+      <div class="cv-actions">
+        <a class="cv-open-link" href="assets/Mrunmay_Angaitkar_CV.pdf" target="_blank" rel="noopener">Open PDF in new tab</a>
+        <a class="primary-link" href="assets/Mrunmay_Angaitkar_CV.pdf" download>Download PDF</a>
+      </div>
+    </div>
+
+    <div id="cv-pages" class="cv-canvas-wrap" aria-label="Curriculum vitae pages">
+      <object id="cv-fallback-obj" class="cv-viewer" data="assets/Mrunmay_Angaitkar_CV.pdf" type="application/pdf" aria-label="Mrunmay Angaitkar curriculum vitae PDF">
+        <p class="cv-fallback">Your browser cannot display PDFs inline. <a href="assets/Mrunmay_Angaitkar_CV.pdf" target="_blank" rel="noopener">Open Mrunmay_Angaitkar_CV.pdf directly</a>.</p>
+      </object>
+    </div>
+
+    <footer><span>© 2026 Mrunmay Angaitkar</span><a href="index.html">Home</a></footer>
+  </main>
+  <script src="script.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script>
+    (function () {
+      const pdfUrl = 'assets/Mrunmay_Angaitkar_CV.pdf';
+      const container = document.getElementById('cv-pages');
+      if (!window.pdfjsLib) return;
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      window.pdfjsLib.getDocument(pdfUrl).promise.then(async function (pdf) {
+        const canvases = [];
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const viewport = page.getViewport({ scale: 1.6 * dpr });
+          const canvas = document.createElement('canvas');
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          canvas.setAttribute('aria-label', 'CV page ' + i);
+          const ctx = canvas.getContext('2d');
+          await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+          canvases.push(canvas);
+        }
+        container.innerHTML = '';
+        canvases.forEach(c => container.appendChild(c));
+      }).catch(function () {
+        // Keep native <object> fallback if PDF.js fails to load
+      });
+    })();
+  </script>
+</body>
+</html>
