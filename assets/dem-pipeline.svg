@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img">
+  <title>Deep Energy Method (DEM) Neural Variational Solver Pipeline</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#8b4b2e"/>
+    </marker>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4b6476"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="10" fill="#f7f5f3"/>
+
+  <!-- Step 1: Collocation / Quadrature Points -->
+  <rect x="24" y="68" width="155" height="170" rx="8" fill="#ffffff" stroke="#d0ccc7" stroke-width="1.5"/>
+  <text x="101" y="94" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#8b4b2e" letter-spacing="1">INPUT DOMAIN</text>
+  <text x="101" y="116" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#242b35">3D Collocation</text>
+  <text x="101" y="135" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#242b35">Points X ∈ B₀</text>
+  <g fill="#4b6476" opacity="0.75">
+    <circle cx="62" cy="166" r="3"/><circle cx="82" cy="162" r="3"/><circle cx="102" cy="168" r="3"/><circle cx="122" cy="160" r="3"/><circle cx="140" cy="167" r="3"/>
+    <circle cx="68" cy="186" r="3"/><circle cx="90" cy="182" r="3"/><circle cx="110" cy="189" r="3"/><circle cx="132" cy="184" r="3"/>
+    <circle cx="64" cy="206" r="3"/><circle cx="85" cy="203" r="3"/><circle cx="106" cy="208" r="3"/><circle cx="128" cy="204" r="3"/>
+  </g>
+  <text x="101" y="226" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#68717e">Gauss quadrature</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M179 115 L218 115" stroke="#8b4b2e" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <path d="M179 195 L218 195" stroke="#8b4b2e" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+
+  <!-- Step 2: Dual Neural Networks (MLPs) -->
+  <rect x="222" y="34" width="230" height="240" rx="8" fill="#ffffff" stroke="#8b4b2e" stroke-width="1.8"/>
+  <text x="337" y="57" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#8b4b2e" letter-spacing="1">DUAL NEURAL FIELDS (MLPs)</text>
+
+  <!-- Top MLP: Displacement u_theta -->
+  <rect x="236" y="68" width="202" height="90" rx="6" fill="#f3f7f9" stroke="#c5d4de" stroke-width="1.2"/>
+  <text x="337" y="85" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#242b35">Displacement Network u_θ(X)</text>
+  <!-- Mini neural net diagram -->
+  <g stroke="#8faab8" stroke-width="1" opacity="0.8">
+    <line x1="268" y1="103" x2="312" y2="96"/><line x1="268" y1="103" x2="312" y2="114"/><line x1="268" y1="103" x2="312" y2="132"/>
+    <line x1="268" y1="121" x2="312" y2="96"/><line x1="268" y1="121" x2="312" y2="114"/><line x1="268" y1="121" x2="312" y2="132"/>
+    <line x1="268" y1="139" x2="312" y2="96"/><line x1="268" y1="139" x2="312" y2="114"/><line x1="268" y1="139" x2="312" y2="132"/>
+    <line x1="312" y1="96" x2="356" y2="96"/><line x1="312" y1="96" x2="356" y2="114"/><line x1="312" y1="96" x2="356" y2="132"/>
+    <line x1="312" y1="114" x2="356" y2="96"/><line x1="312" y1="114" x2="356" y2="114"/><line x1="312" y1="114" x2="356" y2="132"/>
+    <line x1="312" y1="132" x2="356" y2="96"/><line x1="312" y1="132" x2="356" y2="114"/><line x1="312" y1="132" x2="356" y2="132"/>
+    <line x1="356" y1="96" x2="400" y2="103"/><line x1="356" y1="114" x2="400" y2="121"/><line x1="356" y1="132" x2="400" y2="139"/>
+  </g>
+  <g fill="#255d78">
+    <circle cx="268" cy="103" r="4"/><circle cx="268" cy="121" r="4"/><circle cx="268" cy="139" r="4"/>
+    <circle cx="312" cy="96" r="4"/><circle cx="312" cy="114" r="4"/><circle cx="312" cy="132" r="4"/>
+    <circle cx="356" cy="96" r="4"/><circle cx="356" cy="114" r="4"/><circle cx="356" cy="132" r="4"/>
+  </g>
+  <g fill="#8b4b2e">
+    <circle cx="400" cy="103" r="4"/><circle cx="400" cy="121" r="4"/><circle cx="400" cy="139" r="4"/>
+  </g>
+  <text x="337" y="152" text-anchor="middle" font-family="Arial,sans-serif" font-size="10.5" fill="#526574">tanh MLP + Hard-BC Trial Layer</text>
+
+  <!-- Bottom MLP: Potential phi_varphi -->
+  <rect x="236" y="168" width="202" height="90" rx="6" fill="#f3f7f9" stroke="#c5d4de" stroke-width="1.2"/>
+  <text x="337" y="185" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#242b35">Potential Network φ_φ(X)</text>
+  <g stroke="#8faab8" stroke-width="1" opacity="0.8">
+    <line x1="268" y1="203" x2="312" y2="196"/><line x1="268" y1="203" x2="312" y2="214"/><line x1="268" y1="203" x2="312" y2="232"/>
+    <line x1="268" y1="221" x2="312" y2="196"/><line x1="268" y1="221" x2="312" y2="214"/><line x1="268" y1="221" x2="312" y2="232"/>
+    <line x1="268" y1="239" x2="312" y2="196"/><line x1="268" y1="239" x2="312" y2="214"/><line x1="268" y1="239" x2="312" y2="232"/>
+    <line x1="312" y1="196" x2="356" y2="196"/><line x1="312" y1="196" x2="356" y2="214"/><line x1="312" y1="196" x2="356" y2="232"/>
+    <line x1="312" y1="214" x2="356" y2="196"/><line x1="312" y1="214" x2="356" y2="214"/><line x1="312" y1="214" x2="356" y2="232"/>
+    <line x1="312" y1="232" x2="356" y2="196"/><line x1="312" y1="232" x2="356" y2="214"/><line x1="312" y1="232" x2="356" y2="232"/>
+    <line x1="356" y1="196" x2="400" y2="214"/><line x1="356" y1="214" x2="400" y2="214"/><line x1="356" y1="232" x2="400" y2="214"/>
+  </g>
+  <g fill="#255d78">
+    <circle cx="268" cy="203" r="4"/><circle cx="268" cy="221" r="4"/><circle cx="268" cy="239" r="4"/>
+    <circle cx="312" cy="196" r="4"/><circle cx="312" cy="214" r="4"/><circle cx="312" cy="232" r="4"/>
+    <circle cx="356" cy="196" r="4"/><circle cx="356" cy="214" r="4"/><circle cx="356" cy="232" r="4"/>
+  </g>
+  <circle cx="400" cy="214" r="4.5" fill="#8b4b2e"/>
+  <text x="337" y="251" text-anchor="middle" font-family="Arial,sans-serif" font-size="10.5" fill="#526574">tanh MLP + Hard-BC Trial Layer</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <path d="M452 154 L492 154" stroke="#8b4b2e" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+
+  <!-- Step 3: PyTorch Autodiff -->
+  <rect x="496" y="68" width="195" height="170" rx="8" fill="#ffffff" stroke="#d0ccc7" stroke-width="1.5"/>
+  <text x="593" y="94" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#8b4b2e" letter-spacing="1">PYTORCH AUTODIFF</text>
+  <text x="593" y="118" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#242b35">Kinematics &amp; Fields</text>
+  <rect x="514" y="135" width="159" height="44" rx="5" fill="#f3f7f9" stroke="#d5dfe6"/>
+  <text x="593" y="154" text-anchor="middle" font-family="monospace" font-size="12" fill="#242b35">F = I + ∇u_θ(X)</text>
+  <text x="593" y="171" text-anchor="middle" font-family="monospace" font-size="12" fill="#242b35">E = −∇φ_φ(X)</text>
+  <text x="593" y="202" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#526574">First-order spatial grads</text>
+  <text x="593" y="220" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#68717e">Hyperelastic + Maxwell energy</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <path d="M691 154 L731 154" stroke="#8b4b2e" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+
+  <!-- Step 4: Variational Loss -->
+  <rect x="735" y="68" width="201" height="170" rx="8" fill="#ffffff" stroke="#d0ccc7" stroke-width="1.5"/>
+  <text x="835" y="94" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#8b4b2e" letter-spacing="1">VARIATIONAL LOSS</text>
+  <text x="835" y="118" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#242b35">Coupled Free Energy</text>
+  <rect x="753" y="135" width="165" height="44" rx="5" fill="#f2e5dc" stroke="#e4c5b2"/>
+  <text x="835" y="155" text-anchor="middle" font-family="Georgia,serif" font-size="13.5" font-weight="700" fill="#8b4b2e">min_θ  max_φ  Π(θ, φ)</text>
+  <text x="835" y="172" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#526574">Saddle-point objective</text>
+  <text x="835" y="204" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#526574">Unlabeled optimization</text>
+  <text x="835" y="221" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#68717e">No FEM mesh entanglement</text>
+
+  <!-- Backprop / Saddle-Point Optimizer Loop -->
+  <path d="M835 238 L835 326 L685 326" stroke="#4b6476" stroke-width="2" fill="none" marker-end="url(#arr-muted)"/>
+  <rect x="445" y="298" width="236" height="56" rx="8" fill="#ffffff" stroke="#4b6476" stroke-width="1.5"/>
+  <text x="563" y="321" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#242b35">Quasi-Newton Optimizer</text>
+  <text x="563" y="340" text-anchor="middle" font-family="Arial,sans-serif" font-size="11.5" fill="#526574">Saddle-Point L-BFGS / BFGS + κ-warmup</text>
+  <path d="M445 326 L337 326 L337 278" stroke="#4b6476" stroke-width="2" fill="none" marker-end="url(#arr-muted)"/>
+  <text x="275" y="318" text-anchor="middle" font-family="Arial,sans-serif" font-size="11.5" fill="#4b6476">Update weights (θ, φ)</text>
+
+  <!-- Footer label -->
+  <text x="480" y="396" text-anchor="middle" font-family="Arial,sans-serif" font-size="12.5" fill="#526574">Meshfree Deep Energy Method: dual neural fields trained by variational free-energy saddle-point optimization</text>
+</svg>

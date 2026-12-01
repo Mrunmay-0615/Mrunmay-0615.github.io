@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bone-Restricted Age Translation for Coronary Calcium Detection · Mrunmay Angaitkar</title>
+  <meta name="description" content="Bone-restricted age translation augments rare age–disease combinations to reduce age-related shortcuts in chest-radiograph coronary calcium prediction.">
+  <link rel="stylesheet" href="../fonts.css">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="nav-wrap">
+      <a class="home" href="../index.html">Mrunmay Angaitkar</a>
+      <nav aria-label="Main navigation">
+        <a href="../index.html#experience">Experience</a>
+        <a href="../index.html#research">Research</a>
+        <a href="../index.html#projects">Projects</a>
+        <a class="cv-nav" href="../cv.html">CV</a>
+        <button id="theme" aria-label="Switch to light theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="project-page">
+    <a class="back-link" href="../index.html#research">← Back to research</a>
+
+    <header class="project-header">
+      <p class="eyebrow">Submitted to CVPR 2027 · Under review</p>
+      <h1>Bone-Restricted Age Translation for Coronary Calcium Detection on Chest Radiographs</h1>
+      <p class="authors">Aarjav Satia*, Piyush Kumar*, <strong>Mrunmay Angaitkar</strong>, Janhavi Prabhu, Akshay Valsaraj, Manoj Tadepalli, Preetham Putha</p>
+      <p class="author-note">* Equal contribution (joint first authors)</p>
+      <p class="standfirst">Coronary artery calcium (CAC) is strongly correlated with age, causing chest X-ray classifiers to rely on age-related bone appearance rather than true cardiac calcium. Bone-Restricted Age Translation (BAT) synthesizes counterfactual age-shifted radiographs—editing only the bone component—to break this shortcut.</p>
+    </header>
+
+    <section class="compare-wrap" aria-label="Interactive age translation demo">
+      <h2>Interactive Bone-Restricted Age Translation Demo</h2>
+      <p class="muted">Drag the slider to compare the original chest radiograph (age 61) against its older-to-younger translated output across BAT and whole-image baselines.</p>
+      <div class="compare">
+        <div class="layer"><div class="crop full"><img id="bat-right-img" src="../assets/bat/o2y-bat.jpg" alt="Translated chest radiograph"></div></div>
+        <div class="layer top" id="bat-top"><div class="crop full"><img src="../assets/bat/o2y-original.jpg" alt="Original chest radiograph"></div></div>
+        <div class="divider" id="bat-divider"></div>
+        <div class="knob" id="bat-knob"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6-6 6 6 6M15 6l6 6-6 6"/></svg></div>
+        <span class="tag l">Original (61 yr)</span>
+        <span class="tag r" id="bat-tag-r">BAT (O → Y)</span>
+        <input type="range" id="bat-slider" min="0" max="100" value="50" aria-label="Reveal original radiograph versus translated output">
+      </div>
+      <div class="picker" id="bat-method-picker" role="group" aria-label="Translation method">
+        <span class="label">Method</span>
+        <button type="button" data-src="../assets/bat/o2y-bat.jpg" data-label="BAT (O → Y)" aria-selected="true">BAT</button>
+        <button type="button" data-src="../assets/bat/o2y-causalgen.jpg" data-label="CausalGen (O → Y)" aria-selected="false">CausalGen</button>
+        <button type="button" data-src="../assets/bat/o2y-gca.jpg" data-label="GCA (O → Y)" aria-selected="false">GCA</button>
+      </div>
+      <figcaption>BAT shifts apparent skeletal age while keeping the heart, mediastinum, and lung parenchyma intact. Whole-image translation baselines (CausalGen, GCA) introduce structural drift around the cardiac silhouette.</figcaption>
+    </section>
+
+    <div class="project-body">
+      <h2>My Contributions</h2>
+      <ul>
+        <li><strong>Confounding &amp; Shortcut Analysis:</strong> Investigated how age-correlated skeletal appearance acts as a spurious shortcut in chest-radiograph CAC detection, motivating anatomically localized counterfactual augmentation.</li>
+        <li><strong>Unpaired Bone-Restricted Translation:</strong> Contributed to the anatomical decomposition and unpaired bone-only age-translation framework, ensuring edits remain isolated to bone while preserving cardiac and pulmonary anatomy.</li>
+      </ul>
+
+      <h2>Overview &amp; Method</h2>
+      <p>Standard classifiers trained to detect high coronary calcium on chest radiographs often learn a shortcut: older patients are much more likely to have CAC, so the model predicts age from rib and clavicle appearance instead of looking at the heart.</p>
+      <p>BAT addresses this by decomposing each radiograph into bone, lung, and non-lung soft tissue. An unpaired image-translation model shifts the bone component between younger and older age domains, then recombines it with the untouched lung and soft-tissue components. A frozen age regressor filters out weak translations, and the resulting counterfactuals (younger-looking positives and older-looking negatives) augment training of a heart-crop CAC classifier.</p>
+
+      <figure class="pipeline">
+        <a href="../assets/bat-pipeline.png" target="_blank" rel="noopener"><img src="../assets/bat-pipeline.png" alt="BAT pipeline with anatomical decomposition, bone-only age translation, frozen age regression, and CAC classification"></a>
+        <figcaption>BAT pipeline: translate the estimated bone component, preserve lung and non-lung soft tissue, filter with a frozen age regressor, and train CAC prediction using original and synthetic radiographs.</figcaption>
+      </figure>
+
+      <h2>Results</h2>
+      <p>Evaluated on 6,173 held-out original radiographs from patients aged 50+ (CT-derived Agatston score ≥ 400). Augmenting training with BAT improves discrimination and reduces false positives compared to original-only training and whole-image translation baselines.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Training Data</th><th>AUROC ↑</th><th>FPR @ 80% Sens ↓</th><th>Precision @ 80% Sens ↑</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Original only</td><td>0.815</td><td>0.333</td><td>0.703</td></tr>
+            <tr class="ours"><td><strong>Original + BAT</strong></td><td class="best"><strong>0.832</strong></td><td class="best"><strong>0.308</strong></td><td class="best"><strong>0.719</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="pipeline">
+        <a href="../assets/bat/fig1-age-shift.png" target="_blank" rel="noopener"><img src="../assets/bat/fig1-age-shift.png" alt="Predicted-age change against MSE, 1-SSIM, LPIPS, and heart-mask discrepancy for BAT, CausalGen, and GCA"></a>
+        <figcaption>Apparent-age shift versus image distortion (MSE, 1−SSIM, LPIPS) and heart-mask discrepancy. BAT achieves larger age shifts with substantially lower distortion to the heart region.</figcaption>
+      </figure>
+    </div>
+
+    <p class="source-note">Collaborator’s project page: <a href="https://aarjavsatia.github.io/research/bat.html" target="_blank" rel="noopener">aarjavsatia.github.io/research/bat.html</a>.</p>
+    <footer><span>© 2026 Mrunmay Angaitkar</span><a href="../index.html">Home</a></footer>
+  </main>
+
+  <script src="../script.js"></script>
+  <script>
+    (function () {
+      const topLayer = document.getElementById('bat-top');
+      const divider = document.getElementById('bat-divider');
+      const knob = document.getElementById('bat-knob');
+      const slider = document.getElementById('bat-slider');
+      const rightImg = document.getElementById('bat-right-img');
+      const tagR = document.getElementById('bat-tag-r');
+
+      function updateSlider(val) {
+        topLayer.style.clipPath = 'inset(0 ' + (100 - val) + '% 0 0)';
+        divider.style.left = val + '%';
+        knob.style.left = val + '%';
+      }
+
+      slider.addEventListener('input', function () {
+        updateSlider(this.value);
+      });
+
+      document.getElementById('bat-method-picker').addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-src]');
+        if (!btn) return;
+        rightImg.src = btn.dataset.src;
+        tagR.textContent = btn.dataset.label;
+        this.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+      });
+
+      updateSlider(slider.value);
+    })();
+  </script>
+</body>
+</html>

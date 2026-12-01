@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Anatomically Decomposed CT Projections for Bone Suppression · Mrunmay Angaitkar</title>
+  <meta name="description" content="Scalable bone suppression in chest radiographs using anatomically decomposed CT projections, with downstream lesion detection evaluation on TBX11K, Node21, and VinDr-CXR.">
+  <link rel="stylesheet" href="../fonts.css">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="nav-wrap">
+      <a class="home" href="../index.html">Mrunmay Angaitkar</a>
+      <nav aria-label="Main navigation">
+        <a href="../index.html#experience">Experience</a>
+        <a href="../index.html#research">Research</a>
+        <a href="../index.html#projects">Projects</a>
+        <a class="cv-nav" href="../cv.html">CV</a>
+        <button id="theme" aria-label="Switch to light theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="project-page">
+    <a class="back-link" href="../index.html#research">← Back to research</a>
+
+    <header class="project-header">
+      <p class="eyebrow">Submitted to IEEE TMI · arXiv 2026</p>
+      <h1>Anatomically Decomposed Computed Tomography Projections as Scalable Supervision for Bone Suppression in Chest Radiographs</h1>
+      <p class="authors"><strong>Mrunmay Angaitkar*</strong>, Piyush Kumar*, Aarjav Satia†, Pranav Rao†, Ashish Mittal, Manoj Tadepalli, Preetham Putha</p>
+      <p class="author-note">* Equal contribution (joint first authors) · † Equal contribution</p>
+      <div class="paper-links">
+        <a href="https://arxiv.org/abs/2609.24937" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Paper</a>
+        <a href="https://huggingface.co/qureaiorg/bone-suppression" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>Models</a>
+        <a href="https://huggingface.co/datasets/qureaiorg/ct2xr-projections" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>Dataset</a>
+      </div>
+      <p class="standfirst">Ribs and clavicles in chest X-rays frequently obscure pulmonary nodules and subtle lesions. Because paired bone-free real radiographs do not exist at scale, we decompose 3D chest CT volumes into bone, lung, and soft-tissue projections to generate pixel-aligned supervision for training generalizable bone-suppression models.</p>
+    </header>
+
+    <section class="compare-wrap" aria-label="Interactive bone suppression demo">
+      <h2>Interactive Bone Suppression Demo</h2>
+      <p class="muted">Drag the slider to compare the input chest radiograph (left) against the bone-suppressed output (right) across four real-radiograph benchmarks and baseline methods.</p>
+      <div class="compare" id="bs-compare">
+        <div class="layer"><div class="crop" id="bs-right"><img src="../assets/bs-figure4.jpg" alt="Bone-suppressed chest radiograph output"></div></div>
+        <div class="layer top" id="bs-top"><div class="crop" id="bs-left"><img src="../assets/bs-figure4.jpg" alt="Input chest radiograph"></div></div>
+        <div class="divider" id="bs-divider"></div>
+        <div class="knob" id="bs-knob"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6-6 6 6 6M15 6l6 6-6 6"/></svg></div>
+        <span class="tag l">Input CXR</span>
+        <span class="tag r" id="bs-tag-r">Ours</span>
+        <input type="range" id="bs-slider" min="0" max="100" value="50" aria-label="Reveal input radiograph versus bone-suppressed output">
+      </div>
+      <div class="picker" id="bs-method-picker" role="group" aria-label="Suppression method">
+        <span class="label">Method</span>
+        <button type="button" data-col="1" data-label="Ours" aria-selected="true">Ours</button>
+        <button type="button" data-col="2" data-label="CXR-BS" aria-selected="false">CXR-BS</button>
+        <button type="button" data-col="3" data-label="GL-LCM" aria-selected="false">GL-LCM</button>
+        <button type="button" data-col="4" data-label="DeBoneDiT" aria-selected="false">DeBoneDiT</button>
+        <button type="button" data-col="5" data-label="BS-LDM" aria-selected="false">BS-LDM</button>
+        <button type="button" data-col="6" data-label="BS-Diff" aria-selected="false">BS-Diff</button>
+      </div>
+      <div class="picker" id="bs-row-picker" role="group" aria-label="Example radiograph">
+        <span class="label">Example</span>
+        <button type="button" data-row="0" aria-selected="true">1</button>
+        <button type="button" data-row="1" aria-selected="false">2</button>
+        <button type="button" data-row="2" aria-selected="false">3</button>
+        <button type="button" data-row="3" aria-selected="false">4</button>
+      </div>
+      <figcaption>Our model suppresses ribs and clavicles while preserving vascular structures, diaphragm contours, and mediastinal borders. Diffusion baselines tend to flatten lung parenchyma, while CXR-BS leaves residual clavicle and rib margins.</figcaption>
+    </section>
+
+    <div class="project-body">
+      <h2>My Contributions</h2>
+      <ul>
+        <li><strong>CT Bone Segmentation &amp; DRR Supervision:</strong> Developed an iterative thresholding and connected-component pruning pipeline for CT bone masks, removing isolated fragments that otherwise project as spurious opacities in synthetic radiographs (Digitally Reconstructed Radiographs, DRRs).</li>
+        <li><strong>Bone Suppression Model Training:</strong> Trained a SwinV2-UNet++ bone-suppression model on aligned CT projection pairs derived from 22,124 CT-RATE volumes, achieving zero-shot generalization to real chest radiographs without target-domain fine-tuning.</li>
+        <li><strong>Downstream Lesion Detection Benchmarking:</strong> Designed and ran the multi-dataset downstream detection evaluation across TBX11K, Node21, and VinDr-CXR using RetinaNet and Faster R-CNN, demonstrating that bone-suppressed representations improve lesion detection sensitivity.</li>
+      </ul>
+
+      <h2>Overview &amp; Method</h2>
+      <p>In standard 2D chest radiography, overlapping bony structures (ribs and clavicles) mask subtle pulmonary nodules and tuberculosis lesions. Acquiring paired radiographs with and without bones in the same patient is impractical at scale, and dual-energy subtraction hardware is rarely available.</p>
+      <p>We bypass this data bottleneck using 3D chest CT scans. By segmenting each CT volume into bone, lung, and non-lung soft tissue and projecting them along the same ray geometry, we obtain pixel-aligned pairs: a full synthetic radiograph and its exact bone-free soft-tissue target. A SwinV2-UNet++ network trained solely on these decomposed CT projections generalizes directly to real chest X-rays.</p>
+
+      <figure class="pipeline">
+        <a href="../assets/drr-pipeline.jpg" target="_blank" rel="noopener"><img src="../assets/drr-pipeline.jpg" alt="CT anatomy decomposition, bone suppression training, and projection pipeline"></a>
+        <figcaption>Overview of the anatomy decomposition and bone-suppression training pipeline. Click to view at full resolution.</figcaption>
+      </figure>
+
+      <h2>Downstream Lesion Detection</h2>
+      <p>To verify that bone suppression preserves clinically meaningful pathology rather than smoothing out lesions, we evaluated the suppressed radiographs on three public detection benchmarks—<strong>TBX11K</strong> (tuberculosis), <strong>Node21</strong> (pulmonary nodules), and <strong>VinDr-CXR</strong> (14 chest findings)—using both <strong>RetinaNet</strong> and <strong>Faster R-CNN</strong> across three random seeds.</p>
+
+      <div class="result-box">
+        <strong>Best Suppression &amp; Consistent Downstream Gains</strong>
+        <p>Among all evaluated bone-suppression systems (CXR-BS, GL-LCM, DeBoneDiT, BS-LDM), our bone-suppressed-only inputs achieve the highest mean FROC CPM and mAP@50 across all six dataset–detector settings. Combining the original and bone-suppressed images (<code>full+bs</code>) improves mean CPM over original radiographs in all 6 settings (e.g., +0.020 / +0.048 CPM on TBX11K suppressed-only; +0.030 / +0.017 CPM on VinDr-CXR combined).</p>
+      </div>
+
+      <figure class="pipeline">
+        <a href="../assets/bs-froc.jpg" target="_blank" rel="noopener"><img src="../assets/bs-froc.jpg" alt="FROC curves on TBX11K, Node21, and VinDr-CXR with RetinaNet and Faster R-CNN"></a>
+        <figcaption>FROC curves across TBX11K, Node21, and VinDr-CXR (rows) for RetinaNet and Faster R-CNN (columns), comparing original radiographs, our bone-suppressed and combined inputs, and prior suppression baselines.</figcaption>
+      </figure>
+
+      <h2>Open-Source Release</h2>
+      <p>We released both the pretrained <a href="https://huggingface.co/qureaiorg/bone-suppression" target="_blank" rel="noopener">bone-suppression models</a> and the <a href="https://huggingface.co/datasets/qureaiorg/ct2xr-projections" target="_blank" rel="noopener">CT-RATE projection dataset</a> (22,124 CT volumes) on Hugging Face.</p>
+    </div>
+
+    <p class="source-note">Technical reference: <a href="https://arxiv.org/abs/2609.24937" target="_blank" rel="noopener">arXiv:2609.24937</a> · <a href="https://aarjavsatia.github.io/research/drr.html" target="_blank" rel="noopener">Collaborator’s project page</a>.</p>
+    <footer><span>© 2026 Mrunmay Angaitkar</span><a href="../index.html">Home</a></footer>
+  </main>
+
+  <script src="../script.js"></script>
+  <script>
+    (function () {
+      const GRID = {
+        fw: 2000,
+        xs: [44, 324, 604, 882, 1162, 1442, 1720],
+        ys: [46, 332, 618, 904],
+        w: 264,
+        h: 264
+      };
+      let col = 1;
+      let row = 0;
+
+      const leftImg = document.querySelector('#bs-left img');
+      const rightImg = document.querySelector('#bs-right img');
+      const topLayer = document.getElementById('bs-top');
+      const divider = document.getElementById('bs-divider');
+      const knob = document.getElementById('bs-knob');
+      const slider = document.getElementById('bs-slider');
+      const tagR = document.getElementById('bs-tag-r');
+
+      function applyCrop(img, c, r) {
+        img.style.width = (GRID.fw / GRID.w * 100) + '%';
+        img.style.height = 'auto';
+        img.style.left = -(GRID.xs[c] / GRID.w * 100) + '%';
+        img.style.top = -(GRID.ys[r] / GRID.h * 100) + '%';
+      }
+
+      function render() {
+        applyCrop(leftImg, 0, row);
+        applyCrop(rightImg, col, row);
+      }
+
+      function updateSlider(val) {
+        topLayer.style.clipPath = 'inset(0 ' + (100 - val) + '% 0 0)';
+        divider.style.left = val + '%';
+        knob.style.left = val + '%';
+      }
+
+      slider.addEventListener('input', function () {
+        updateSlider(this.value);
+      });
+
+      document.getElementById('bs-method-picker').addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-col]');
+        if (!btn) return;
+        col = Number(btn.dataset.col);
+        tagR.textContent = btn.dataset.label;
+        this.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+        render();
+      });
+
+      document.getElementById('bs-row-picker').addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-row]');
+        if (!btn) return;
+        row = Number(btn.dataset.row);
+        this.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+        render();
+      });
+
+      render();
+      updateSlider(slider.value);
+    })();
+  </script>
+</body>
+</html>
