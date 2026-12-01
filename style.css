@@ -42,3 +42,15 @@ html{background:#171c22}.layout{max-width:1240px;grid-template-columns:220px min
 .picker button:hover{border-color:var(--accent);color:var(--text)}
 .picker button[aria-selected="true"]{background:var(--tint);border-color:var(--accent);color:var(--accent);font-weight:600}
 .compare .crop.full img{position:static;width:100%;height:100%;object-fit:cover}
+
+/* Typography upgrade: Inter (body) + Newsreader (editorial serif headings). */
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.72;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-feature-settings:"cv02","cv03","cv04","cv11"}
+.home span{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif}
+.home,.profile h1,.monogram,.intro>h2,.section-heading h2,.card-copy h3,.experience h3,.education h3,.project-header h1,.project-page h2,.cv-heading h1,.paper-head h1,.dem-page h2,.stat b{font-family:'Newsreader',Georgia,serif;font-optical-sizing:auto}
+.intro>h2{font-size:40px;font-weight:400;line-height:1.22;letter-spacing:-0.02em;max-width:740px;margin:0 0 24px}
+.intro>p:not(.eyebrow){font-size:16px;line-height:1.76}
+.card-copy>p,.experience p:last-child,.job,.interests p,.prose{font-size:15.5px;line-height:1.72}
+.card-copy h3{font-size:21px;line-height:1.35;letter-spacing:-0.01em}
+.section-heading h2{font-size:30px;letter-spacing:-0.015em}
+@media(max-width:1050px){.intro>h2{font-size:35px}}
+@media(max-width:600px){.intro>h2{font-size:30px;letter-spacing:-0.015em}.intro>p:not(.eyebrow){font-size:15.5px}}
