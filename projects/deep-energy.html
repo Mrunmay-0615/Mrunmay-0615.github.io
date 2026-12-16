@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Deep Energy Method for 3D Coupled Electromechanics · Mrunmay Angaitkar</title>
+  <meta name="description" content="Meshfree neural variational solver (Deep Energy Method) for 3D finite-deformation coupled electromechanics and dielectric elastomers.">
+  <link rel="stylesheet" href="../fonts.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../assets/katex/katex.min.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="nav-wrap">
+      <a class="home" href="../index.html">Mrunmay Angaitkar</a>
+      <nav aria-label="Main navigation">
+        <a href="../index.html#experience">Experience</a>
+        <a href="../index.html#research">Research</a>
+        <a href="../index.html#projects">Projects</a>
+        <a class="cv-nav" href="../cv.html">CV</a>
+        <button id="theme" aria-label="Switch to light theme" title="Switch theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="dem-page">
+    <a class="back-link" href="../index.html#projects">← Back to projects</a>
+
+    <header class="paper-head">
+      <p class="eyebrow">B.Tech. Thesis · IIT Roorkee · May 2024</p>
+      <h1>Deep Energy Method for 3D Finite-Deformation Coupled Electromechanics</h1>
+      <p class="authors">
+        <span><strong>Mrunmay Angaitkar</strong></span>
+        <span>Ananya Vijay</span>
+        <span>Pushkar Lanjewar</span>
+      </p>
+      <p class="affil">Department of Mechanical &amp; Industrial Engineering, IIT Roorkee · Supervised by Prof. Manish M. Joglekar</p>
+      <div class="paper-links">
+        <a href="https://github.com/Mrunmay-0615/deep-energy-electromechanics" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Code (GitHub)</a>
+      </div>
+      <p class="standfirst">Dielectric elastomers undergo extreme, nonlinear 3D deformations under electric fields, where conventional Finite Element Method (FEM) solvers suffer from severe mesh distortion, volumetric locking, and convergence failures near pull-in and buckling instabilities. We formulate a meshfree Deep Energy Method (DEM) that parameterizes displacement and electric potential with neural networks and solves for equilibrium by directly optimizing the coupled free-energy functional.</p>
+    </header>
+
+    <section class="section tight">
+      <figure class="figure wide">
+        <a href="../assets/dem-pipeline.svg" target="_blank" rel="noopener" class="figure-open"><img class="plate padded zoom" src="../assets/dem-pipeline.svg" alt="Deep Energy Method neural variational solver pipeline showing dual MLPs, PyTorch autodiff, coupled free energy loss, and quasi-Newton saddle-point optimization"></a>
+        <figcaption><b>Deep Energy Method (DEM) neural variational pipeline.</b> 3D collocation points feed dual feed-forward neural networks (\(\mathbf{u}_\theta\) and \(\phi_\varphi\)) with hard boundary-condition trial layers. PyTorch automatic differentiation computes deformation gradients and electric fields to evaluate the coupled Helmholtz free energy \(\Pi(\theta, \varphi)\), optimized as a min–max saddle-point problem via quasi-Newton updates.</figcaption>
+      </figure>
+
+      <div class="stats">
+        <div class="stat"><b>0.26–0.63%</b><span>L<sub>2</sub> error vs. analytical Gent cube</span></div>
+        <div class="stat"><b>0.70%</b><span>Full-field 3D L<sub>2</sub> vs. Q2-SRI FEM</span></div>
+        <div class="stat"><b>2.34 ms</b><span>25-voltage parametric sweep (1.33% err)</span></div>
+        <div class="stat"><b>0.37%</b><span>L<sub>2</sub> error on pull-in instability</span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <p class="kicker">My Contributions</p>
+      <h2>What I Built &amp; Investigated</h2>
+      <div class="prose">
+        <ul>
+          <li><strong>Meshfree Variational Neural Solver:</strong> Formulated the 3D coupled electromechanical Deep Energy Method in PyTorch using dual feed-forward neural networks for displacement and electric potential, with exact hard-constraint boundary encoding that eliminates penalty-weight tuning.</li>
+          <li><strong>Saddle-Point Quasi-Newton Optimization:</strong> Designed a saddle-point L-BFGS solver (<code>lbfgs_flip</code>) and bulk-modulus continuation schedule to overcome severe ill-conditioning in near-incompressible elastomers (\(\kappa/\mu \sim 10^4\)), improving accuracy by over an order of magnitude compared to Adam.</li>
+          <li><strong>Parametric Surrogate &amp; Multi-Benchmark Verification:</strong> Built a voltage-conditioned Parametric DEM surrogate that evaluates an entire 25-voltage nonlinear actuation sweep in 2.34 ms, and verified the framework against analytical solutions, an in-house 3D Q2-SRI FEM solver, and published anisotropic morphing and buckling benchmarks.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <p class="kicker">Machine Learning Formulation</p>
+      <h2>Variational Energy Minimization &amp; Parametric Surrogates</h2>
+      <div class="prose">
+        <p>Unlike strong-form Physics-Informed Neural Networks (PINNs) that minimize PDE residuals using costly higher-order derivatives, the Deep Energy Method (Samaniego et al., 2020; Lee et al., 2024) minimizes the system's scalar potential energy functional \(\Pi(\mathbf{u}_\theta, \phi_\varphi)\) using only first-order spatial derivatives. Because the domain is represented by collocation points rather than connected elements, the solver avoids mesh entanglement under large strains and naturally satisfies traction-free Neumann boundaries:</p>
+      </div>
+      <div class="math-block">
+        \[\min_{\theta} \max_{\varphi} \; \Pi(\mathbf{u}_{\theta}, \phi_{\varphi}) = \int_{B_{0}} \left[\psi_{\mathrm{mech}}(\mathbf{F}) - \frac{1}{2}\epsilon J \Vert \mathbf{F}^{-T}\mathbf{E} \Vert^{2}\right] dV - \int_{B_{0}} \mathbf{f}_{b} \cdot \mathbf{u} \, dV\]
+      </div>
+      <div class="prose">
+        <p>Hard-constraint trial functions (\(\mathbf{u}(\mathbf{X}) = A_u(\mathbf{X}) + B_u(\mathbf{X}) \odot \mathbf{N}_u(\mathbf{X}; \theta)\)) enforce Dirichlet boundary conditions identically by construction, while 3D Gauss–Legendre quadrature integrates the energy over cuboids, hollow cylinders, spherical shells, and transfinite-mapped perforated plates.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <p class="kicker">Verification &amp; Results</p>
+      <h2>Analytical, 3D FEM &amp; Buckling Benchmarks</h2>
+      <div class="table-wrap">
+        <table class="results">
+          <thead>
+            <tr><th>Benchmark</th><th>Constitutive Model</th><th>Reference</th><th>Accuracy</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Uniform DE Cube (\(I_m = 3, 4, 5\))</td><td>Gent</td><td>Henann (2013)</td><td class="best">0.26–0.63% L<sub>2</sub></td></tr>
+            <tr><td>Pull-In Instability Slab</td><td>Neo-Hookean</td><td>Joglekar (2014)</td><td class="best">0.37% L<sub>2</sub></td></tr>
+            <tr class="ours"><td>Parametric DEM (25 voltages)</td><td>Gent (single model)</td><td>Henann (2013)</td><td class="best">1.33% L<sub>2</sub> in 2.34 ms</td></tr>
+            <tr><td>Hollow Cylindrical Tube</td><td>Neo-Hookean</td><td>Thin-Wall Analytical</td><td>1.09% axial stretch err</td></tr>
+            <tr><td>Spherical DE Shell</td><td>Neo-Hookean</td><td>Thin-Wall Analytical</td><td class="best">0.34% radial stretch err</td></tr>
+            <tr><td>Perforated Plate with Hole</td><td>Neo-Hookean</td><td>Newton Q2-SRI FEM</td><td class="best">0.70% 3D L<sub>2</sub>, SCF 3.71×</td></tr>
+            <tr><td>Bilayer Cantilever (20×4×1 mm)</td><td>Neo-Hookean</td><td>Q2-SRI FEM &amp; Lee et al.</td><td>Tip \(-10.75\) vs. \(-10.45\) mm</td></tr>
+            <tr><td>Anisotropic Helical Beam</td><td>Anisotropic Rivlin</td><td>Lee et al. (2024)</td><td>C-curl to helical ribbons</td></tr>
+            <tr><td>Circular Membrane Buckling</td><td>VHB 4910 Gent</td><td>Godaba et al. / Lee et al.</td><td class="best">\(|u_z(0)| = 12.36\) vs. \(\sim 12.0\) mm</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="figs-2">
+        <figure class="figure">
+          <a href="../assets/uniform_cube_validation.png" target="_blank" rel="noopener" class="figure-open"><img class="plate zoom" src="../assets/uniform_cube_validation.png" alt="Uniform Gent DE Cube Verification"></a>
+          <figcaption><b>Uniform Gent DE cube</b> (\(I_m = 3, 4, 5\)): DEM stretch curves match the analytical Henann (2013) solution within 0.26–0.63% L<sub>2</sub> error.</figcaption>
+        </figure>
+        <figure class="figure">
+          <a href="../assets/pull_in_instability.png" target="_blank" rel="noopener" class="figure-open"><img class="plate zoom" src="../assets/pull_in_instability.png" alt="Electromechanical Pull-In Instability Verification"></a>
+          <figcaption><b>Pull-in instability slab:</b> tracks the nonlinear thickness-stretch branch up to the critical point (\(\lambda_c = 0.630\), \(V_c = 22.62\text{ kV}\)) with 0.37% L<sub>2</sub> error.</figcaption>
+        </figure>
+      </div>
+
+      <div class="figs-2">
+        <figure class="figure">
+          <a href="../assets/parametric_dem.png" target="_blank" rel="noopener" class="figure-open"><img class="plate zoom" src="../assets/parametric_dem.png" alt="Parametric DEM Surrogate"></a>
+          <figcaption><b>Parametric DEM surrogate:</b> a single voltage-conditioned model evaluates 25 voltages in 2.34 ms (1.33% L<sub>2</sub> error) without retraining.</figcaption>
+        </figure>
+        <figure class="figure">
+          <a href="../assets/plate_with_hole_3d.png" target="_blank" rel="noopener" class="figure-open"><img class="plate zoom" src="../assets/plate_with_hole_3d.png" alt="Perforated DE Plate Von Mises Stress"></a>
+          <figcaption><b>Perforated DE plate with hole:</b> 0.70% full-field 3D L<sub>2</sub> error vs. Q2-SRI FEM and clear Von Mises stress concentration (SCF = 3.71×).</figcaption>
+        </figure>
+      </div>
+
+      <div class="figs-2">
+        <figure class="figure">
+          <a href="../assets/hollow_tube_3d.png" target="_blank" rel="noopener" class="figure-open"><img class="plate zoom" src="../assets/hollow_tube_3d.png" alt="Hollow DE Cylindrical Tube"></a>
+          <figcaption><b>Hollow DE cylindrical tube:</b> 3D cutaway and displacement magnitude under radial electric actuation.</figcaption>
+        </figure>
+        <figure class="figure">
+          <a href="../assets/spherical_shell_3d.png" target="_blank" rel="noopener" class="figure-open"><img class="plate zoom" src="../assets/spherical_shell_3d.png" alt="Spherical DE Shell Cutaway"></a>
+          <figcaption><b>Spherical DE shell:</b> 3D cutaway and equatorial cross-section showing radial inflation (\(\lambda = 1.0778\) vs. \(1.0742\) analytical).</figcaption>
+        </figure>
+      </div>
+
+      <div class="figs-2">
+        <figure class="figure">
+          <a href="../assets/bilayer_bending_3d.png" target="_blank" rel="noopener" class="figure-open"><img class="plate zoom" src="../assets/bilayer_bending_3d.png" alt="Bilayer DE Cantilever Bending"></a>
+          <figcaption><b>Bilayer cantilever bending:</b> captures large 3D deflection (\(u_z = -10.75\text{ mm}\)), matching FEM (\(-10.45\text{ mm}\)) and Lee et al. (2024).</figcaption>
+        </figure>
+        <figure class="figure">
+          <a href="../assets/adem_anisotropic_bilayer.png" target="_blank" rel="noopener" class="figure-open"><img class="plate zoom" src="../assets/adem_anisotropic_bilayer.png" alt="Anisotropic Bi-Layer Beam Studio and Heatmap"></a>
+          <figcaption><b>Anisotropic bi-layer beam:</b> captures the transition from pure bending to lateral twisting across fiber angles \(\theta = 0^\circ\text{–}45^\circ\).</figcaption>
+        </figure>
+      </div>
+
+      <div class="figs-2">
+        <figure class="figure">
+          <a href="../assets/adem_helical_beam.png" target="_blank" rel="noopener" class="figure-open"><img class="plate zoom" src="../assets/adem_helical_beam.png" alt="Helical Anisotropic Thin Beam Studio and Heatmap"></a>
+          <figcaption><b>Helical anisotropic thin beam:</b> angle-graded voltages morph the beam from an open C-curl into 3D helical ribbons.</figcaption>
+        </figure>
+        <figure class="figure">
+          <a href="../assets/adem_membrane_buckling.png" target="_blank" rel="noopener" class="figure-open"><img class="plate zoom" src="../assets/adem_membrane_buckling.png" alt="Circular Membrane Buckling"></a>
+          <figcaption><b>Electromechanical buckling:</b> bifurcation curve across 2–20 kV and 3D buckled dome at 20 kV (\(|u_z(0)| = 12.36\text{ mm}\)).</figcaption>
+        </figure>
+      </div>
+
+      <div class="figs-2">
+        <figure class="figure">
+          <a href="../assets/ablation_optimizers.png" target="_blank" rel="noopener" class="figure-open"><img class="plate zoom" src="../assets/ablation_optimizers.png" alt="Optimizer Ablation"></a>
+          <figcaption><b>Optimizer ablation:</b> saddle-point L-BFGS (0.67% error in 0.28 s) outperforms first-order Adam (17.93–20.50% error) on near-incompressible elastomers.</figcaption>
+        </figure>
+        <figure class="figure">
+          <a href="../assets/ablation_architecture_quadrature.png" target="_blank" rel="noopener" class="figure-open"><img class="plate zoom" src="../assets/ablation_architecture_quadrature.png" alt="Architecture and Quadrature Ablation"></a>
+          <figcaption><b>Architecture &amp; quadrature ablation:</b> shared-trunk MLPs reach 0.12% error, and <code>gauss2</code> quadrature matches trapezoidal integration with 3.4× fewer points.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <footer><span>© 2026 Mrunmay Angaitkar</span><a href="../index.html">Home</a></footer>
+  </main>
+
+  <script src="../script.js"></script>
+  <script src="../assets/katex/katex.min.js"></script>
+  <script src="../assets/katex/auto-render.min.js"></script>
+  <script src="../dem.js"></script>
+</body>
+</html>

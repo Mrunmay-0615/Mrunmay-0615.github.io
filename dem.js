@@ -1,0 +1,2 @@
+renderMathInElement(document.querySelector('.dem-page'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});
+document.querySelectorAll('[data-copy]').forEach(button=>button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent);button.textContent='Copied';setTimeout(()=>button.textContent='Copy',1800);}catch(e){button.textContent='Select text to copy';}}));

@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 500" width="1240" height="500" role="img" aria-label="Chess RLVR Arena end-to-end training and inference pipeline">
+  <defs>
+    <style>
+      .font { font-family: "Noto Sans", "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+      .mono { font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .stage-lbl { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+      .box-title { font-size: 13px; font-weight: 700; fill: #111827; }
+      .box-sub { font-size: 11px; fill: #4b5563; }
+      .box-mono { font-size: 10.5px; fill: #374151; }
+      .pill-txt { font-size: 10px; font-weight: 700; }
+      .arrow-lbl { font-size: 10px; font-weight: 600; fill: #374151; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-pink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#be185d"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+
+  <!-- Crisp white background -->
+  <rect x="0" y="0" width="1240" height="500" rx="10" fill="#ffffff"/>
+
+  <!-- ================= STAGE 1: ARCHITECTURE & REPRESENTATION ================= -->
+  <rect x="18" y="18" width="275" height="464" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="34" y="40" class="font stage-lbl" fill="#2563eb">Stage 1 · Spatial Architecture</text>
+
+  <!-- Board Input -->
+  <rect x="34" y="54" width="243" height="68" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="48" y="75" class="font box-title">Canonical Side-to-Move Input</text>
+  <text x="48" y="93" class="font box-sub">64 square tokens (13 piece IDs)</text>
+  <text x="48" y="109" class="font box-sub">+ 14 meta features → 65 tokens</text>
+
+  <line x1="155" y1="122" x2="155" y2="146" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+
+  <!-- Transformer Backbone -->
+  <rect x="34" y="148" width="243" height="82" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.6"/>
+  <text x="48" y="170" class="font box-title">Chess Transformer (14.54M)</text>
+  <text x="48" y="188" class="mono box-mono">8× Pre-Norm Encoder · SDPA</text>
+  <text x="48" y="204" class="mono box-mono">d_model=384 · 8 heads · ff=1536</text>
+  <text x="48" y="220" class="font box-sub">FP32 master weights + FP16 AMP</text>
+
+  <!-- Split to Policy and Value Heads -->
+  <path d="M 110 230 L 110 256 L 94 256 L 94 268" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+  <path d="M 200 230 L 200 256 L 216 256 L 216 268" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+
+  <!-- Spatial Policy Head -->
+  <rect x="34" y="270" width="122" height="106" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="44" y="290" class="font box-title">Policy Head</text>
+  <text x="44" y="307" class="font box-sub">Spatial From–To</text>
+  <text x="44" y="322" class="font box-sub">64×64 bilinear</text>
+  <text x="44" y="337" class="mono box-mono">1,880 UCI moves</text>
+  <text x="44" y="353" class="font box-sub">Legal-masked</text>
+  <text x="44" y="367" class="mono box-mono" fill="#2563eb">π_θ(a|s)</text>
+
+  <!-- Value Head -->
+  <rect x="164" y="270" width="113" height="106" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="174" y="290" class="font box-title">Value Head</text>
+  <text x="174" y="307" class="font box-sub">Global token</text>
+  <text x="174" y="322" class="font box-sub">MLP → tanh</text>
+  <text x="174" y="340" class="mono box-mono">V_θ(s) ∈ [-1,1]</text>
+  <text x="174" y="356" class="font box-sub">Expected WDL</text>
+  <text x="174" y="369" class="font box-sub">side-to-move</text>
+
+  <!-- Latency callout -->
+  <rect x="34" y="394" width="243" height="72" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="48" y="414" class="font box-title">Zero Illegal Moves · Fast Eval</text>
+  <text x="48" y="432" class="mono box-mono">Raw 1-ply : ~8 ms / move (CPU)</text>
+  <text x="48" y="448" class="mono box-mono">PUCT MCTS : 4.2 ms / sim (MPS)</text>
+
+  <!-- Arrow Stage 1 -> Stage 2 -->
+  <line x1="293" y1="190" x2="319" y2="190" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- ================= STAGE 2: STOCKFISH DISTILLATION (SFT v3) ================= -->
+  <rect x="321" y="18" width="246" height="464" rx="12" fill="#fdf2f8" stroke="#f9a8d4" stroke-width="1.5"/>
+  <text x="337" y="40" class="font stage-lbl" fill="#be185d">Stage 2 · SFT Distillation</text>
+
+  <!-- SFT v2 warmstart -->
+  <rect x="337" y="54" width="214" height="68" rx="8" fill="#ffffff" stroke="#f472b6" stroke-width="1.4"/>
+  <text x="350" y="75" class="font box-title">Warm-Start: SFT v2</text>
+  <text x="350" y="93" class="font box-sub">5M positions (4M ≥2000 games</text>
+  <text x="350" y="109" class="font box-sub">+ 1M Lichess puzzles)</text>
+
+  <line x1="444" y1="122" x2="444" y2="146" stroke="#be185d" stroke-width="1.8" marker-end="url(#arr-pink)"/>
+
+  <!-- 10M Stockfish Eval DB -->
+  <rect x="337" y="148" width="214" height="92" rx="8" fill="#ffffff" stroke="#db2777" stroke-width="1.6"/>
+  <text x="350" y="170" class="font box-title">10M Stockfish Eval DB</text>
+  <text x="350" y="188" class="font box-sub">Lichess evals · depth ≥ 18</text>
+  <text x="350" y="204" class="mono box-mono">CE(π_θ, a*_SF) + 1.5·SmoothL1(V)</text>
+  <text x="350" y="220" class="font box-sub">15k steps · native T4 FP16</text>
+  <text x="350" y="233" class="mono box-mono" fill="#be185d">top1 43.8% · v_mae 0.165</text>
+
+  <line x1="444" y1="240" x2="444" y2="268" stroke="#be185d" stroke-width="1.8" marker-end="url(#arr-pink)"/>
+
+  <!-- SFT v3 Anchor -->
+  <rect x="337" y="270" width="214" height="96" rx="8" fill="#fce7f3" stroke="#be185d" stroke-width="1.8"/>
+  <text x="350" y="292" class="font box-title">SFT v3 (P+V) Base</text>
+  <text x="350" y="310" class="mono box-mono">+221 Elo raw vs. SFT v2</text>
+  <text x="350" y="326" class="mono box-mono">V(start) = +0.063 (+34 cp)</text>
+  <text x="350" y="342" class="mono box-mono">H(start) = 1.292 (broad prior)</text>
+  <text x="350" y="357" class="font box-sub">Frozen reference (π_ref, V_ref)</text>
+
+  <!-- Anchor role box -->
+  <rect x="337" y="384" width="214" height="82" rx="8" fill="#ffffff" stroke="#f9a8d4" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="350" y="404" class="font box-title">Dual Role in Stage 3</text>
+  <text x="350" y="422" class="font box-sub">1. Initializes actor π_θ &amp; critic V_θ</text>
+  <text x="350" y="438" class="font box-sub">2. Frozen KL &amp; Value anchor</text>
+  <text x="350" y="454" class="font box-sub">3. 20% anchor in Opponent League</text>
+
+  <!-- Arrow Stage 2 -> Stage 3 -->
+  <line x1="567" y1="316" x2="593" y2="316" stroke="#be185d" stroke-width="2" marker-end="url(#arr-pink)"/>
+
+  <!-- ================= STAGE 3: FULL-GAME FIDE SELF-PLAY RLVR ================= -->
+  <rect x="595" y="18" width="366" height="464" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+  <text x="611" y="40" class="font stage-lbl" fill="#059669">Stage 3 · Full-Game FIDE Self-Play RLVR (PPO + GAE)</text>
+
+  <!-- Opponent League + Start FENs -->
+  <rect x="611" y="54" width="160" height="86" rx="8" fill="#ffffff" stroke="#34d399" stroke-width="1.4"/>
+  <text x="622" y="74" class="font box-title">Start FEN Pool</text>
+  <text x="622" y="92" class="mono box-mono">43,259 balanced FENs</text>
+  <text x="622" y="108" class="font box-sub">30% move 1 + 70%</text>
+  <text x="622" y="124" class="font box-sub">≥2000 middlegames</text>
+
+  <rect x="785" y="54" width="160" height="86" rx="8" fill="#ffffff" stroke="#34d399" stroke-width="1.4"/>
+  <text x="796" y="74" class="font box-title">Opponent League</text>
+  <text x="796" y="92" class="font box-sub">50% latest snapshot</text>
+  <text x="796" y="108" class="font box-sub">30% older (max 5)</text>
+  <text x="796" y="124" class="font box-sub">20% frozen SFT v3</text>
+
+  <line x1="691" y1="140" x2="691" y2="164" stroke="#059669" stroke-width="1.6" marker-end="url(#arr-green)"/>
+  <line x1="865" y1="140" x2="865" y2="164" stroke="#059669" stroke-width="1.6" marker-end="url(#arr-green)"/>
+
+  <!-- Lockstep Rollouts -->
+  <rect x="611" y="166" width="334" height="84" rx="8" fill="#ffffff" stroke="#10b981" stroke-width="1.6"/>
+  <text x="625" y="187" class="font box-title">Batched Lockstep GPU Self-Play Rollouts</text>
+  <text x="625" y="205" class="mono box-mono">384 full games / step · learner T=1.0 · opp T=0.85</text>
+  <text x="625" y="222" class="font box-sub">Exact FIDE rules (max_plies=0) · Pure terminal reward R ∈ {-1, 0, +1}</text>
+  <text x="625" y="238" class="font box-sub">~15k learner moves/step · zero material shaping</text>
+
+  <line x1="778" y1="250" x2="778" y2="274" stroke="#059669" stroke-width="1.8" marker-end="url(#arr-green)"/>
+
+  <!-- PPO + GAE Objective -->
+  <rect x="611" y="276" width="334" height="122" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/>
+  <text x="625" y="297" class="font box-title">PPO + GAE + Value-Anchored Update</text>
+  <text x="625" y="316" class="mono box-mono">A_t = GAE(γ=0.99, λ=0.90) from V_θ critic</text>
+  <text x="625" y="334" class="mono box-mono">L = L_clip(ε=0.2) + 0.03·KL_k3(π_θ ‖ π_ref)</text>
+  <text x="625" y="351" class="mono box-mono">  + 0.5·L_val + 0.25·MSE(V_θ, V_ref) − 0.005·H</text>
+  <text x="625" y="370" class="font box-sub">model.eval() updates (no dropout noise) · 2 epochs</text>
+  <text x="625" y="386" class="mono box-mono" fill="#047857">Preserves V(start)=+0.086 &amp; H(start)=0.970</text>
+
+  <!-- Snapshot loop back arrow -->
+  <path d="M 945 335 L 954 335 L 954 96 L 947 96" fill="none" stroke="#059669" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-green)"/>
+
+  <!-- PPO v3 Result badge -->
+  <rect x="611" y="412" width="334" height="54" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+  <text x="625" y="432" class="font box-title" fill="#047857">PPO + GAE v3 Checkpoint (260 steps · ~100k games)</text>
+  <text x="625" y="451" class="mono box-mono">+94.6 Elo raw vs SFT v3 · +65.9 vs GRPO v3 · 24.4% 2000+ puzzles</text>
+
+  <!-- Arrow Stage 3 -> Stage 4 -->
+  <line x1="961" y1="336" x2="987" y2="336" stroke="#059669" stroke-width="2" marker-end="url(#arr-green)"/>
+
+  <!-- ================= STAGE 4: SEARCH & DEPLOYMENT ================= -->
+  <rect x="989" y="18" width="233" height="464" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="1005" y="40" class="font stage-lbl" fill="#334155">Stage 4 · Search &amp; Arena</text>
+
+  <!-- PUCT MCTS -->
+  <rect x="1005" y="54" width="201" height="126" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.6"/>
+  <text x="1018" y="75" class="font box-title">Batched PUCT MCTS</text>
+  <text x="1018" y="94" class="font box-sub">Policy prior π_θ + Value V_θ</text>
+  <text x="1018" y="110" class="mono box-mono">batch=8 · virtual loss</text>
+  <text x="1018" y="126" class="mono box-mono">50 → 800 sims (4.2 ms/sim)</text>
+  <text x="1018" y="145" class="mono box-mono" fill="#047857">+279.6 Elo vs SFT v3 raw</text>
+  <text x="1018" y="162" class="mono box-mono" fill="#047857">+58.5 Elo vs SFT v3 MCTS</text>
+
+  <line x1="1105" y1="180" x2="1105" y2="206" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- Web Arena -->
+  <rect x="1005" y="208" width="201" height="106" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="1018" y="229" class="font box-title">FastAPI Web Arena</text>
+  <text x="1018" y="247" class="font box-sub">Play vs. any checkpoint</text>
+  <text x="1018" y="263" class="font box-sub">Live Top-5 move probs,</text>
+  <text x="1018" y="279" class="font box-sub">entropy H &amp; eval bar</text>
+  <text x="1018" y="297" class="mono box-mono">Raw / 50 / 100 / 200 sims</text>
+
+  <line x1="1105" y1="314" x2="1105" y2="338" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- Lichess BOT -->
+  <rect x="1005" y="340" width="201" height="126" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="1018" y="361" class="font box-title">Rated Lichess BOT</text>
+  <text x="1018" y="379" class="mono box-mono">sftv3_mcts (Bot API)</text>
+  <text x="1018" y="396" class="font box-sub">Adaptive time manager</text>
+  <text x="1018" y="412" class="font box-sub">Auto-matchmaking &amp; JSONL</text>
+  <text x="1018" y="431" class="mono box-mono" fill="#1e293b">~1723 Blitz BOT Elo</text>
+  <text x="1018" y="448" class="font box-sub">(13 rated games · ~157 sims)</text>
+</svg>

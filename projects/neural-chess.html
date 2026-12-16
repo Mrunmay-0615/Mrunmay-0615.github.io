@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A neural chess engine trained through Stockfish distillation and value-anchored self-play PPO, evaluated with and without PUCT tree search.">
+  <title>Chess RLVR Arena · Mrunmay Angaitkar</title>
+  <link rel="stylesheet" href="../fonts.css">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar"><div class="nav-wrap">
+    <a class="home" href="../index.html">Mrunmay Angaitkar</a>
+    <nav aria-label="Main navigation">
+      <a href="../index.html#research">Research</a>
+      <a href="../index.html#projects">Projects</a>
+      <a class="cv-nav" href="../cv.html">CV</a>
+      <button id="theme" aria-label="Switch to light theme" title="Switch theme">◐</button>
+    </nav>
+  </div></header>
+  <main id="main" class="project-page">
+    <a class="back-link" href="../index.html#projects">Back to projects</a>
+    <header class="project-header">
+      <p class="eyebrow">Independent research project · 2026</p>
+      <h1>Chess RLVR Arena: Full-Game Self-Play with Value-Anchored PPO and PUCT Search</h1>
+      <p class="authors"><strong>Mrunmay Angaitkar</strong></p>
+      <p class="standfirst">Can self-play improve a Stockfish-distilled chess policy while preserving the value estimates and move probabilities that tree search needs?</p>
+      <div class="paper-links">
+        <a href="#results">Benchmark results</a>
+        <a href="https://lichess.org/@/sftv3_mcts">Lichess BOT</a>
+      </div>
+    </header>
+
+    <figure class="pipeline">
+      <a href="../assets/chess-pipeline.svg" target="_blank" rel="noopener"><img src="../assets/chess-pipeline.svg" width="1240" height="500" alt="Training and inference pipeline showing Stockfish distillation, full-game PPO self-play, and PUCT search for arena and Lichess play"></a>
+      <figcaption>The pipeline combines policy and value distillation, full-game self-play with verifiable rewards, and PUCT-guided Monte Carlo tree search. Open the image for the full diagram.</figcaption>
+    </figure>
+
+    <div class="project-body">
+      <section aria-labelledby="training">
+        <h2 id="training">Policy and value distillation</h2>
+        <p>The 14.54M-parameter transformer encodes the board from the side-to-move perspective. A bilinear head scores moves from source and destination square embeddings, with a legal-move mask applied before sampling. A scalar value head estimates the expected outcome from the same position.</p>
+        <p>The supervised baseline, SFT v3, learns moves and value targets from 10 million positions evaluated by Stockfish at depth 18 or higher. On a common validation split of 200,000 positions, top-1 move agreement with Stockfish rose from 36.79% for SFT v2 to 43.84% for SFT v3.</p>
+      </section>
+
+      <section aria-labelledby="self-play">
+        <h2 id="self-play">Full-game self-play on a single T4</h2>
+        <p>Training uses proximal policy optimization (PPO) with generalized advantage estimation (GAE). Each step collects 384 full games against a league of frozen opponent checkpoints. Wins, draws, and losses provide the terminal rewards. The Stockfish-initialized critic supplies per-move advantage estimates and is regularized toward the frozen supervised value model. An entropy bonus helps keep the policy prior broad enough for search.</p>
+      </section>
+
+      <section aria-labelledby="results">
+        <h2 id="results">Match and puzzle results</h2>
+        <div class="table-wrap" tabindex="0" aria-label="Scrollable chess match results">
+          <table>
+            <caption class="caption">PPO v3 versus its supervised baseline on held-out starts</caption>
+            <thead><tr><th scope="col">Search budget per engine</th><th scope="col">Games</th><th scope="col">PPO score</th><th scope="col">Estimated Elo difference</th></tr></thead>
+            <tbody>
+              <tr><td>No search</td><td>64</td><td>63.3%</td><td>+94.6</td></tr>
+              <tr><td>50 PUCT simulations per move</td><td>12</td><td>58.3% (5 wins, 4 draws, 3 losses)</td><td>+58.5</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Match scores count a draw as half a point. The 12-game search result is a preliminary estimate. On the Lichess puzzle benchmark, PPO v3 solved 24.42% of puzzles rated 2000 or higher, versus 16.28% for SFT v3. Its overall solve rate was 59.30%, compared with 60.00% for SFT v3.</p>
+      </section>
+
+      <section aria-labelledby="diagnostics">
+        <h2 id="diagnostics">What the ablations showed</h2>
+        <p>Puzzle-only reinforcement learning improved puzzle accuracy while weakening full-game play. AlphaZero-style training with 32 search simulations also regressed against the distilled baseline. In full-game GRPO, updates to the shared backbone shifted value predictions even with the value head frozen, and the move prior became more concentrated. Replacing the value prediction alone recovered only part of the search performance.</p>
+        <p>The PPO configuration with value anchoring and entropy regularization improved the head-to-head score at a matched search budget. The PPO and GRPO runs also used different opponent temperatures and regularization, so the comparison measures the configurations as a whole.</p>
+      </section>
+
+      <section aria-labelledby="deployment">
+        <h2 id="deployment">Arena and Lichess evaluation</h2>
+        <p>A FastAPI arena serves checkpoints with configurable PUCT budgets and exposes move probabilities and value estimates during play. The initial rated Lichess evaluation used <strong>SFT v3 with MCTS</strong> and reached approximately 1723 Blitz BOT Elo after 13 rated games. The PPO checkpoint’s results above are from internal matches.</p>
+      </section>
+    </div>
+    <footer><span>© 2026 Mrunmay Angaitkar</span><a href="../index.html">Home</a></footer>
+  </main>
+  <script src="../script.js"></script>
+</body>
+</html>
